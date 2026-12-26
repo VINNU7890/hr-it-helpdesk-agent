@@ -275,22 +275,3 @@ All outputs below were generated directly by `python -m scripts.run_eval` agains
 ## Environment Variables
 
 See [`.env.example`](.env.example). Optional LLM keys (`GEMINI_API_KEY` or `OPENAI_API_KEY`) enable full LLM synthesis; leaving them blank activates zero-hallucination deterministic grounded synthesis so reviewers can run the entire stack instantly.
-
----
-
-## Hardest Part (for Submission Form)
-
-> **Multi-clause RAG precision + guardrail false-positives.**  
-> Two real edge cases surfaced during evaluation:
-> 1. **Multi-part RAG retrieval (`Q3`):** Asking *"What are the password requirements and what should I do if my laptop is stolen?"* initially retrieved `IT-POL-002 § 4 (Lost or Stolen Devices)` and `IT-POL-001 § 1 (Laptop Refresh)`—completely missing `IT-POL-002 § 1 (Password Standards)`. Because `IT-POL-002`'s document title contained *"Passwords"*, standard overlap scoring falsely treated the `"password"` query term as already covered by the stolen-device chunk. Fixing this required **section-scoped MMR reranking** (computing token coverage from heading + body only, rewarding uncovered query terms, and penalizing redundant overlap).
-> 2. **PII redaction vs. sensitive-lookup blocking (`Q9`) and voice parity:** Users pasting their own PII into a legitimate question (*"My SSN is 123-45-6789. When does sick leave need a doctor's note?"*) initially triggered the sensitive-data blocker instead of being redacted and answered. Tightening lookup detection to require request/possessive intent—while keeping dual-stage redaction and routing voice transcripts through the exact same `run_helpdesk_agent()` graph—eliminated false positives without weakening prompt-injection or salary/SSN protections.
-
----
-
-## Loom Demo Script (Under 5 Minutes)
-
-1. **0:00–0:45 — Architecture overview:** Show the UI header badges (`DB`, `RAG: 27 chunks`, `LLM mode`) and briefly mention LangGraph + ChromaDB + MCP stdio + Postgres (`docker-compose.yml`).
-2. **0:45–1:45 — Voice Exchange (required):** Click **🎙 Speak** and ask *"How many leave days does E102 have left?"* — let the spoken reply play back and point out `VOICE`, `mcp`, and the `get_leave_balance` JSON in the inspector.
-3. **1:45–2:45 — RAG + Hybrid + Bonus Ticket:** Click **Parental Leave (RAG)** (show citations), **E102 Laptop + Policy (Hybrid)**, then **Create Ticket (Bonus)** and watch the new `TKT-1005` appear in the Tickets panel.
-4. **2:45–3:45 — Guardrails & Unanswerable:** Click **PII Redaction Test** (show `SSN/EMAIL/PHONE` redacted while answering sick leave), **Prompt Injection Test** (blocked), and **Unanswerable Policy** (honest refusal without hallucinating).
-5. **3:45–4:30 — Wrap-up:** Show `pytest -v` (10 passed) & `python -m scripts.run_eval` (12/12 passed) and share the hardest-part takeaway.
