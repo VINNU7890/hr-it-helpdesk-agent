@@ -275,3 +275,4 @@ All outputs below were generated directly by `python -m scripts.run_eval` agains
 ## Environment Variables
 
 See [`.env.example`](.env.example). Optional LLM keys (`GEMINI_API_KEY` or `OPENAI_API_KEY`) enable full LLM synthesis; leaving them blank activates zero-hallucination deterministic grounded synthesis so reviewers can run the entire stack instantly.
+[![M8ven Verified](https://m8ven.ai/badge/mcp/vinnu7890-hr-it-helpdesk-agent-8xmnge?variant=verified&v=68f541221839fc93b5524adcbb0a608d)](https://m8ven.ai/mcp/vinnu7890-hr-it-helpdesk-agent-8xmnge?s=readme)
